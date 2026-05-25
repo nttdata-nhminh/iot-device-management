@@ -32,6 +32,15 @@ DEFAULT_COMMANDS = [
         },
     },
     {
+        "name": "Handshake",
+        "payload": {
+            "action": "handshake",
+            "clientId": "iot-device-simulator",
+            "timestamp": "2026-03-27T12:00:00Z",
+            "protocol_version": "1.0",
+        },
+    },
+    {
         "name": "HTTP POST sample",
         "payload": {
             "method": "POST",
