@@ -1,0 +1,9 @@
+{
+	"inputs": [],
+	"servers": {
+		"my-mcp-server-9bf2519f": {
+			"url": "https://mcp.atlassian.com/v1/mcp",
+			"type": "http"
+		}
+	}
+}

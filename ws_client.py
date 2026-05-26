@@ -18,6 +18,7 @@ class WebSocketManager:
         self.ws_app = None
         self.ws_thread = None
         self.connected = False
+        self.handshake_sent = False
 
     def connect(self, ws_url: str) -> None:
         if self.connected:
@@ -77,6 +78,7 @@ class WebSocketManager:
     def _on_open(self, _ws) -> None:
         self._set_connected(True)
         self.logger.log("WebSocket connected.")
+        self._send_handshake()
 
     def _on_message(self, _ws, message: str) -> None:
         if self.on_message:
@@ -87,6 +89,28 @@ class WebSocketManager:
     def _on_error(self, _ws, error) -> None:
         self.logger.log(f"WebSocket error: {error}")
 
+    def _send_handshake(self) -> None:
+        """Send handshake message after successful connection."""
+        if self.handshake_sent or not self.connected or self.ws_app is None:
+            return
+
+        from datetime import datetime
+
+        try:
+            handshake_payload = {
+                "action": "handshake",
+                "clientId": "iot-device-simulator",
+                "timestamp": datetime.now().isoformat() + "Z",
+                "protocol_version": "1.0",
+            }
+            raw_payload = json.dumps(handshake_payload)
+            self.ws_app.send(raw_payload)
+            self.handshake_sent = True
+            self.logger.log(f"Sent WebSocket handshake: {raw_payload}")
+        except Exception as exc:
+            self.logger.log(f"Handshake send error: {exc}")
+
     def _on_close(self, _ws, close_status_code, close_msg) -> None:
         self._set_connected(False)
+        self.handshake_sent = False
         self.logger.log(f"WebSocket closed. code={close_status_code}, message={close_msg}")
